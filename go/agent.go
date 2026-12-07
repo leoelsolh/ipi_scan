@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 
@@ -44,6 +45,13 @@ func chat(model string, messages []Message) (string, error) {
 	respBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf(
+			"Something went wrong while contacting Ollama [%d]: %v",
+			resp.StatusCode,
+			string(respBytes),
+		)
 	}
 
 	var cr ChatResponse
