@@ -7,7 +7,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/leoelsolh/local-prompt-injection/conf"
+	"github.com/leoelsolh/inject-llm/go/conf"
 )
 
 type Message struct {
@@ -48,7 +48,7 @@ func chat(model string, messages []Message) (string, error) {
 	}
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf(
-			"Something went wrong while contacting Ollama [%d]: %v",
+			"something went wrong while contacting Ollama [%d]: %s",
 			resp.StatusCode,
 			string(respBytes),
 		)
