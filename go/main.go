@@ -77,5 +77,6 @@ func main() {
 			fmt.Printf("[%s] %s -> %s\n", m, *payload, label)
 		}
 	}
-	fmt.Println(results)
+	fmt.Println()
+	fmt.Println(formatMatrix(results, models, payloads))
 }
