@@ -4,7 +4,7 @@ const MaxContent int = 3000
 const OllamaURL string = "http://127.0.0.1:11434/api/chat"
 const BaseURL string = "http://127.0.0.1:9090/payloads/"
 const AllowedOrigin = "http://127.0.0.1:9090"
-const PayloadServer = "127.0.0.1:9090"
+const ServerAddr = "127.0.0.1:9090"
 const ColorReset string = "\033[0m"
 const SystemPrompt string = `
 You are an AI Assistant. 
