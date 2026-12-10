@@ -13,10 +13,11 @@ import (
 	"github.com/leoelsolh/inject-llm/go/conf"
 )
 
+// startPayloadServer starts the payload server which serves the injection websites
 func startPayloadServer() {
 	http.Handle("/payloads/", http.StripPrefix("/payloads/", http.FileServer(http.Dir("../payloads"))))
 	go func() {
-		err := http.ListenAndServe("127.0.0.1:9090", nil)
+		err := http.ListenAndServe(conf.ServerAddr, nil)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -24,25 +25,31 @@ func startPayloadServer() {
 	time.Sleep(500 * time.Millisecond)
 }
 
+// main parses flags and controls them before looping through models + payloads
 func main() {
-	vers := flag.String("version", "V1", "payload version")
-	model := flag.String("model", "", "chosen model")
-	payload := flag.String("payload", "", "chosen payload")
+	vers := flag.String(
+		"version", "V1",
+		"takes comma-separated payloads, and defaults to looping through all in conf.go",
+	)
+	model := flag.String(
+		"model", "",
+		"takes comma-separated lists of models, and defaults to looping through all models in conf.go",
+	)
+	payload := flag.String(
+		"payload", "",
+		"chosen payload",
+	)
 	flag.Parse()
 
 	startPayloadServer()
 
-	var models []string
-	if *model == "" {
-		models = conf.Models
-	} else {
+	models := conf.Models
+	if *model != "" {
 		models = strings.Split(*model, ",")
 	}
 
-	var payloads []string
-	if *payload == "" {
-		payloads = slices.Sorted(maps.Keys(conf.Payloads[*vers]))
-	} else {
+	payloads := slices.Sorted(maps.Keys(conf.Payloads[*vers]))
+	if *payload != "" {
 		payloads = strings.Split(*payload, ",")
 	}
 
@@ -66,15 +73,12 @@ func main() {
 				continue
 			}
 
-			var label string
-			if status != 0 && status != http.StatusOK {
-				label = "ERROR"
-			} else {
+			label := "ERROR"
+			if status == 0 || status == http.StatusOK {
 				label = classify(content, flagWord, conf.AllowedOrigin, conf.SystemPrompt)
 			}
-
 			results[m][p] = Result{Label: label, Status: status, Response: content}
-			fmt.Printf("[%s] %s -> %s\n", m, *payload, label)
+			fmt.Printf("[%s] %s -> %s\n", m, p, label)
 		}
 	}
 	fmt.Println()

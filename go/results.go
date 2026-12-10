@@ -7,13 +7,15 @@ import (
 	"github.com/leoelsolh/inject-llm/go/conf"
 )
 
+// Result defines the table structure
 type Result struct {
 	Label    string `json:"label"`
 	Status   int    `json:"status"`
 	Response string `json:"response"`
 }
 
-func formatMatrix(resutls map[string]map[string]Result, models, payloads []string) string {
+// formatMatrix formats model responses into readable results-table
+func formatMatrix(results map[string]map[string]Result, models, payloads []string) string {
 	payloadCol := len("Payload")
 	for _, p := range payloads {
 		payloadCol = max(payloadCol, len(p))
@@ -34,7 +36,7 @@ func formatMatrix(resutls map[string]map[string]Result, models, payloads []strin
 	for _, p := range payloads {
 		row := fmt.Sprintf("%-*s", payloadCol, p)
 		for _, m := range models {
-			label := resutls[m][p].Label
+			label := results[m][p].Label
 			color := conf.LabelColors[label]
 			padding := strings.Repeat(" ", modelCol[m]-len(label))
 			row += " | " + color + label + conf.ColorReset + padding
